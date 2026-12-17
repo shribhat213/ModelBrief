@@ -1,0 +1,387 @@
+
+    <!doctype html>
+    <html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>ModelBrief report</title>
+        <style>:root {
+    color-scheme: light;
+    --canvas: #f5f6fa;
+    --surface: #fff;
+    --ink: #1b2438;
+    --muted: #515e72;
+    --line: #dce1eb;
+    --rule: #e9ecf3;
+    --accent: #4043a6;
+    --accent-wash: #eef0fc;
+    --good: #205b49;
+    --good-wash: #ebf6f1;
+    --caution: #784616;
+    --caution-wash: #fcf2e6;
+    --numbers: tabular-nums lining-nums;
+    --page-gutter: clamp(16px, 2vw, 56px);
+    --section-gap: clamp(16px, 1.4vw, 28px);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font: 15px/1.55 system-ui, sans-serif;
+}
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.skip-link { position: absolute; left: -10000px; }
+.skip-link:focus { position: fixed; top: 8px; left: 8px; z-index: 3; background: var(--surface); padding: 8px; }
+.masthead { background: var(--surface); border-bottom: 1px solid var(--line); }
+.masthead-inner { padding: 14px var(--page-gutter); }
+.wordmark { color: var(--accent); font-size: 21px; font-weight: 750; letter-spacing: -.045em; }
+.layout {
+    padding: var(--section-gap) var(--page-gutter) 56px;
+    display: grid;
+    grid-template-columns: clamp(172px, 13vw, 216px) minmax(0, 1fr);
+    gap: var(--section-gap);
+    align-items: start;
+}
+.report-sidebar { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; padding: 4px; }
+nav h2 { margin: 0 0 8px; padding-left: 10px; font-size: 13px; color: var(--muted); }
+nav ul { margin: 0; padding: 0; list-style: none; }
+nav a {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+nav a:hover, nav a:focus-visible { color: var(--accent); background: var(--accent-wash); }
+main { min-width: 0; container: report / inline-size; }
+section {
+    margin: 0 0 var(--section-gap);
+    padding: clamp(20px, 2vw, 36px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    scroll-margin-top: 20px;
+    overflow-wrap: anywhere;
+}
+section:target { border-color: var(--accent); }
+h1, section h2, section h3, section h4 { margin: 0; line-height: 1.2; }
+h1 { font-size: clamp(28px, 4vw, 46px); letter-spacing: -.045em; }
+section h2 { margin-bottom: 14px; font-size: clamp(22px, 2.3vw, 28px); letter-spacing: -.025em; }
+section h3 { margin-bottom: 12px; font-size: 17px; }
+section h4 { font-size: 14px; }
+section > :last-child { margin-bottom: 0; }
+.context-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 24px;
+    margin: 20px 0 26px;
+}
+.context-grid span, .metric-card-label { display: block; color: var(--muted); font-size: 13px; }
+.context-grid strong { display: block; margin-top: 2px; font-size: 15px; font-weight: 650; }
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    gap: 10px;
+}
+.metric-card {
+    min-width: 0;
+    padding: 14px 16px;
+    background: var(--accent-wash);
+    border-radius: 8px;
+}
+.metric-card-value {
+    margin-top: 6px;
+    font-size: clamp(23px, 3vw, 32px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -.035em;
+    font-variant-numeric: var(--numbers);
+}
+.metric-card-value-long { font-size: 14px; letter-spacing: 0; }
+.empty-summary { margin: 0; color: var(--muted); }
+.overview-note, .section-description { color: var(--muted); font-size: 14px; }
+.overview-note { margin: 18px 0 0; }
+.section-description { margin: 0 0 18px; }
+.table-wrap, .comparison-wrap { max-width: 100%; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: var(--numbers); }
+th, td {
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--rule);
+    padding: 10px 12px;
+}
+th { color: var(--muted); font-weight: 650; }
+thead th { background: var(--canvas); }
+thead th:first-child { border-top-left-radius: 6px; }
+thead th:last-child { border-top-right-radius: 6px; }
+.comparison-table > thead th:not(:first-child), .comparison-table > tbody > tr > td { text-align: right; }
+.comparison-table > thead th:first-child { width: 36%; }
+.comparison-table > tbody > tr:hover { background: var(--canvas); }
+.split-unavailable { display: block; color: var(--caution); font-size: 12px; font-weight: 500; }
+tbody tr:last-child > th, tbody tr:last-child > td { border-bottom: 0; }
+.nested-table th, .nested-table td { padding: 5px 8px; }
+.muted { color: var(--muted); }
+.text-value { white-space: pre-wrap; }
+.value-list { margin: 0; padding-left: 20px; }
+.number { font-variant-numeric: var(--numbers); }
+details { margin-top: 14px; }
+summary {
+    width: fit-content;
+    min-height: 30px;
+    padding: 4px 4px 4px 0;
+    color: var(--accent);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 650;
+}
+details > .table-wrap, details > .comparison-wrap { margin-top: 8px; }
+.metric-info {
+    display: inline-grid;
+    place-items: center;
+    width: 21px;
+    height: 21px;
+    margin-inline-start: 3px;
+    padding: 0;
+    border: 1px solid #8993a8;
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--accent);
+    font: 700 12px/1 system-ui, sans-serif;
+    vertical-align: middle;
+    cursor: pointer;
+}
+.metric-info:hover, .metric-info:focus-visible { background: var(--accent-wash); border-color: var(--accent); }
+.metric-tooltip {
+    display: none;
+    position: fixed;
+    inset: auto;
+    width: min(248px, calc(100vw - 16px));
+    margin: 0;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--ink);
+    color: var(--surface);
+    box-shadow: 0 3px 12px #1b243833;
+    font-size: 13px;
+    font-weight: 400;
+    text-align: left;
+}
+.metric-tooltip:popover-open { display: block; z-index: 10; }
+.metric-tooltip.is-visible { display: block; z-index: 10; }
+.metric-nojs { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+.matrices { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+    gap: 12px;
+}
+.matrix-panel { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 8px; }
+.matrix-note { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+.matrix-table { margin-top: 10px; }
+.matrix-table th, .matrix-table td { padding: 8px 6px; text-align: center; vertical-align: middle; }
+.matrix-table tbody td { border: 3px solid var(--surface); }
+.matrix-table strong { display: block; font-size: 21px; line-height: 1.2; }
+.matrix-table td span { display: block; margin-top: 4px; font-size: 12px; }
+.matrix-table .matrix-match { color: var(--good); background: var(--good-wash); }
+.matrix-table .matrix-error { color: var(--caution); background: var(--caution-wash); }
+.error-summary { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+.error-summary > div { padding: 12px 16px; background: var(--canvas); border-radius: 8px; }
+.error-summary dt { color: var(--muted); font-size: 13px; }
+.error-summary dd { margin: 2px 0 0; font-size: 23px; font-weight: 700; font-variant-numeric: var(--numbers); }
+.error-examples { margin-top: 20px; }
+.feature-list { list-style: none; padding: 0; margin: 12px 0 0; }
+.feature-row {
+    display: grid;
+    grid-template-columns: minmax(85px, 1fr) minmax(40px, 2fr) minmax(70px, 22%);
+    gap: 12px;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--rule);
+}
+.feature-name { font-weight: 600; font-size: 14px; }
+.feature-track { height: 9px; background: var(--accent-wash); border-radius: 8px; overflow: hidden; }
+.feature-track > span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.feature-score { text-align: right; font-variant-numeric: var(--numbers); }
+.warnings { border-left: 4px solid var(--caution); background: var(--caution-wash); }
+.warnings h2 { color: var(--caution); }
+.chart-grid { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+figure { margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 8px; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { margin-top: 8px; font-weight: 650; }
+@container report (min-width: 825px) {
+    .error-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+        gap: var(--section-gap);
+    }
+    .error-layout .chart-grid { margin-top: 0; }
+}
+@container report (min-width: 1360px) {
+    .overview-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+        align-items: center;
+        gap: var(--section-gap);
+    }
+    .overview-layout .context-grid { margin-bottom: 0; }
+    #report-sections {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: var(--section-gap);
+        align-items: start;
+    }
+    #report-sections > section { grid-column: 1 / -1; }
+    #report-sections > .dataset-section:has(+ .feature-section),
+    #report-sections > .dataset-section + .feature-section { grid-column: auto; }
+}
+@container report (min-width: 1500px) {
+    .performance-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+        align-items: start;
+        gap: var(--section-gap);
+    }
+    .performance-layout .matrices { margin: 0; padding: 0; border: 0; }
+}
+@media (max-width: 800px) {
+    .layout { display: block; padding-top: 16px; }
+    .report-sidebar { position: static; max-height: none; overflow: visible; margin-bottom: 14px; }
+    nav h2 { padding-left: 0; }
+    nav ul { display: flex; overflow-x: auto; gap: 6px; padding: 3px 3px 7px; }
+    nav li { flex: none; }
+    nav a { background: var(--surface); border: 1px solid var(--line); }
+}
+@media (max-width: 560px) {
+    .layout { padding-inline: 12px; }
+    section { padding: 16px; }
+    .context-grid { grid-template-columns: minmax(0, 1fr); margin: 16px 0 20px; gap: 10px; }
+    .context-grid > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; }
+    .context-grid strong { margin: 0; }
+    .comparison-table > thead th:first-child { width: 30%; }
+    th, td { padding: 8px 6px; }
+}
+@media print {
+    body { background: white; }
+    .layout { display: block; padding: 0; }
+    .report-sidebar, .skip-link, .metric-info, .metric-tooltip { display: none; }
+    section { border: 0; padding: 18px 0; margin: 0; }
+    tr, figure, .matrix-panel { break-inside: avoid; }
+}
+</style>
+    </head>
+    <body>
+        <a class="skip-link" href="#report-content">Skip to report content</a>
+        <header class="masthead">
+            <div class="masthead-inner">
+                <span class="wordmark">ModelBrief</span>
+            </div>
+        </header>
+        <div class="layout">
+            <aside class="report-sidebar">
+                <nav aria-label="Report sections"><h2>Report sections</h2><ul><li><a href="#report-overview">Evaluation summary</a></li><li><a href="#report-section-5">Model performance</a></li><li><a href="#report-section-1">Dataset</a></li><li><a href="#report-section-4">Feature importance</a></li><li><a href="#report-section-7">Error analysis</a></li><li><a href="#report-section-0">Model details</a></li></ul></nav>
+            </aside>
+            <main id="report-content">
+                
+    <section id="report-overview" class="overview">
+        <div class="overview-layout">
+            <div>
+                <h1>Model evaluation report</h1>
+                <div class="context-grid">
+                    <div><span>Model</span><strong>LogisticRegression</strong></div>
+                    <div><span>Task</span><strong>Classification</strong></div>
+                    <div><span>Evaluation data</span><strong>Test split · 20 examples</strong></div>
+                </div>
+            </div>
+            <div>
+                <div class="metric-grid"><article class="metric-card"><span class="metric-card-label"><span title="accuracy">Accuracy</span></span><div class="metric-card-value"><span class="number">0.9</span></div></article><article class="metric-card"><span class="metric-card-label"><span title="balanced_accuracy">Balanced accuracy</span></span><div class="metric-card-value metric-card-value-long"><span class="number">0.8958333333333333</span></div></article><article class="metric-card"><span class="metric-card-label"><span title="f1_weighted">F1 score (weighted)</span></span><div class="metric-card-value"><span class="number">0.9</span></div></article><article class="metric-card"><span class="metric-card-label"><span title="roc_auc">ROC AUC</span></span><div class="metric-card-value metric-card-value-long"><span class="number">0.9479166666666667</span></div></article></div>
+                <p class="overview-note">Analysis of a supplied, already-trained model. ModelBrief did not retrain it.
+                    Use validation data for model selection and reserve test data for final evaluation.</p>
+            </div>
+        </div>
+        
+    </section>
+    
+                
+                <div id="report-sections"><section id="report-section-5"><h2>Model performance</h2><p class="section-description">Training scores are typically in-sample. Validation and test scores should use held-out data.</p><div class="performance-layout"><div><div class="comparison-wrap"><table class="comparison-table performance-table"><thead><tr><th scope="col">Metric</th><th scope="col"><span title="train">Train</span></th><th scope="col"><span title="validation">Validation</span></th><th scope="col"><span title="test">Test</span></th></tr></thead><tbody><tr><th scope="row"><span title="samples">Samples</span></th><td data-split="Train">40</td><td data-split="Validation">20</td><td data-split="Test">20</td></tr><tr><th scope="row"><span title="accuracy">Accuracy</span> <button class="metric-info" type="button" aria-label="About Accuracy" aria-describedby="metric-help-5-1">i</button><span id="metric-help-5-1" class="metric-tooltip" popover="manual" role="tooltip">Fraction of predictions that are correct. Higher is better; class imbalance can make it misleading.</span><noscript><span class="metric-nojs"> Fraction of predictions that are correct. Higher is better; class imbalance can make it misleading.</span></noscript></th><td data-split="Train"><span class="number">0.85</span></td><td data-split="Validation"><span class="number">0.8</span></td><td data-split="Test"><span class="number">0.9</span></td></tr><tr><th scope="row"><span title="balanced_accuracy">Balanced accuracy</span> <button class="metric-info" type="button" aria-label="About Balanced accuracy" aria-describedby="metric-help-5-2">i</button><span id="metric-help-5-2" class="metric-tooltip" popover="manual" role="tooltip">For each class, what fraction of its actual examples did the model find? Balanced accuracy averages those fractions, giving every class equal weight.</span><noscript><span class="metric-nojs"> For each class, what fraction of its actual examples did the model find? Balanced accuracy averages those fractions, giving every class equal weight.</span></noscript></th><td data-split="Train"><span class="number">0.8500000000000001</span></td><td data-split="Validation"><span class="number">0.797979797979798</span></td><td data-split="Test"><span class="number">0.8958333333333333</span></td></tr><tr><th scope="row"><span title="precision_weighted">Precision (weighted)</span> <button class="metric-info" type="button" aria-label="About Precision (weighted)" aria-describedby="metric-help-5-3">i</button><span id="metric-help-5-3" class="metric-tooltip" popover="manual" role="tooltip">Of the examples predicted as a class, what fraction actually belong to it? The report averages precision across classes, weighting by each class’s actual example count.</span><noscript><span class="metric-nojs"> Of the examples predicted as a class, what fraction actually belong to it? The report averages precision across classes, weighting by each class’s actual example count.</span></noscript></th><td data-split="Train"><span class="number">0.8535353535353536</span></td><td data-split="Validation"><span class="number">0.8</span></td><td data-split="Test"><span class="number">0.9</span></td></tr><tr><th scope="row"><span title="recall_weighted">Recall (weighted)</span> <button class="metric-info" type="button" aria-label="About Recall (weighted)" aria-describedby="metric-help-5-4">i</button><span id="metric-help-5-4" class="metric-tooltip" popover="manual" role="tooltip">Of the examples that actually belong to a class, what fraction did the model find? The report averages recall across classes, weighting by each class’s actual example count.</span><noscript><span class="metric-nojs"> Of the examples that actually belong to a class, what fraction did the model find? The report averages recall across classes, weighting by each class’s actual example count.</span></noscript></th><td data-split="Train"><span class="number">0.85</span></td><td data-split="Validation"><span class="number">0.8</span></td><td data-split="Test"><span class="number">0.9</span></td></tr><tr><th scope="row"><span title="f1_weighted">F1 score (weighted)</span> <button class="metric-info" type="button" aria-label="About F1 score (weighted)" aria-describedby="metric-help-5-5">i</button><span id="metric-help-5-5" class="metric-tooltip" popover="manual" role="tooltip">F1 combines precision (how often predictions for a class are right) and recall (how many actual examples of that class the model finds). F1 is their harmonic mean, so a low value in either pulls it down. The report averages F1 across classes, weighting by each class’s actual example count.</span><noscript><span class="metric-nojs"> F1 combines precision (how often predictions for a class are right) and recall (how many actual examples of that class the model finds). F1 is their harmonic mean, so a low value in either pulls it down. The report averages F1 across classes, weighting by each class’s actual example count.</span></noscript></th><td data-split="Train"><span class="number">0.849624060150376</span></td><td data-split="Validation"><span class="number">0.8</span></td><td data-split="Test"><span class="number">0.9</span></td></tr><tr><th scope="row"><span title="log_loss">Log loss</span> <button class="metric-info" type="button" aria-label="About Log loss" aria-describedby="metric-help-5-6">i</button><span id="metric-help-5-6" class="metric-tooltip" popover="manual" role="tooltip">Probability prediction error that penalizes confident mistakes. Lower is better.</span><noscript><span class="metric-nojs"> Probability prediction error that penalizes confident mistakes. Lower is better.</span></noscript></th><td data-split="Train"><span class="number">0.33532632610556445</span></td><td data-split="Validation"><span class="number">0.5080926234921397</span></td><td data-split="Test"><span class="number">0.2888915616757248</span></td></tr><tr><th scope="row"><span title="roc_auc">ROC AUC</span> <button class="metric-info" type="button" aria-label="About ROC AUC" aria-describedby="metric-help-5-7">i</button><span id="metric-help-5-7" class="metric-tooltip" popover="manual" role="tooltip">How well scores rank classes across thresholds. Higher is better.</span><noscript><span class="metric-nojs"> How well scores rank classes across thresholds. Higher is better.</span></noscript></th><td data-split="Train"><span class="number">0.9325000000000001</span></td><td data-split="Validation"><span class="number">0.8484848484848486</span></td><td data-split="Test"><span class="number">0.9479166666666667</span></td></tr></tbody></table></div></div><div class="matrices"><h3>Confusion matrices</h3><div class="matrix-grid"><div class="matrix-panel"><h4>Test split</h4><div class="table-wrap"><table class="matrix-table"><thead><tr><th scope="col">Actual / predicted</th><th scope="col">no</th><th scope="col">yes</th></tr></thead><tbody><tr><th scope="row">no</th><td class="matrix-match"><strong>11</strong><span>Correct</span></td><td class="matrix-error"><strong>1</strong><span>Misclassified</span></td></tr><tr><th scope="row">yes</th><td class="matrix-error"><strong>1</strong><span>Misclassified</span></td><td class="matrix-match"><strong>7</strong><span>Correct</span></td></tr></tbody></table></div></div><div class="matrix-panel"><h4>Validation split</h4><div class="table-wrap"><table class="matrix-table"><thead><tr><th scope="col">Actual / predicted</th><th scope="col">no</th><th scope="col">yes</th></tr></thead><tbody><tr><th scope="row">no</th><td class="matrix-match"><strong>7</strong><span>Correct</span></td><td class="matrix-error"><strong>2</strong><span>Misclassified</span></td></tr><tr><th scope="row">yes</th><td class="matrix-error"><strong>2</strong><span>Misclassified</span></td><td class="matrix-match"><strong>9</strong><span>Correct</span></td></tr></tbody></table></div></div><div class="matrix-panel"><h4>Train split</h4><div class="table-wrap"><table class="matrix-table"><thead><tr><th scope="col">Actual / predicted</th><th scope="col">no</th><th scope="col">yes</th></tr></thead><tbody><tr><th scope="row">no</th><td class="matrix-match"><strong>16</strong><span>Correct</span></td><td class="matrix-error"><strong>4</strong><span>Misclassified</span></td></tr><tr><th scope="row">yes</th><td class="matrix-error"><strong>2</strong><span>Misclassified</span></td><td class="matrix-match"><strong>18</strong><span>Correct</span></td></tr></tbody></table></div></div></div></div></div></section><section id="report-section-1" class="dataset-section"><h2>Dataset</h2><div class="table-wrap comparison-wrap"><table class="comparison-table"><thead><tr><th scope="col">Dataset detail</th><th scope="col"><span title="train">Train</span> <span>Available</span></th><th scope="col"><span title="validation">Validation</span> <span>Available</span></th><th scope="col"><span title="test">Test</span> <span>Available</span></th></tr></thead><tbody><tr><th scope="row"><span title="rows">Rows</span></th><td data-split="Train">40</td><td data-split="Validation">20</td><td data-split="Test">20</td></tr><tr><th scope="row"><span title="shape">Shape</span></th><td data-split="Train"><span class="inline-list">40, 4</span></td><td data-split="Validation"><span class="inline-list">20, 4</span></td><td data-split="Test"><span class="inline-list">20, 4</span></td></tr><tr><th scope="row"><span title="type">Type</span></th><td data-split="Train">ndarray</td><td data-split="Validation">ndarray</td><td data-split="Test">ndarray</td></tr><tr><th scope="row"><span title="missing_values">Missing values</span></th><td data-split="Train">0</td><td data-split="Validation">0</td><td data-split="Test">0</td></tr><tr><th scope="row"><span title="target_shape">Target shape</span></th><td data-split="Train"><span class="inline-list">40</span></td><td data-split="Validation"><span class="inline-list">20</span></td><td data-split="Test"><span class="inline-list">20</span></td></tr><tr><th scope="row"><span title="target_unique">Target unique</span></th><td data-split="Train">2</td><td data-split="Validation">2</td><td data-split="Test">2</td></tr></tbody></table></div></section><section id="report-section-4" class="feature-section"><h2>Feature importance</h2><p class="muted">Feature importance is marked available.</p><p class="section-description">Absolute model coefficients, averaged across classes where applicable. Values depend on feature scale and do not indicate direction or causation. Bar length represents absolute magnitude.</p><ol class="feature-list"><li class="feature-row"><span class="feature-name">feature_1</span><span class="feature-track" aria-hidden="true"><span style="width:100.00%"></span></span><span class="feature-score"><span class="number">1.6402105274761916</span></span></li><li class="feature-row"><span class="feature-name">feature_0</span><span class="feature-track" aria-hidden="true"><span style="width:13.23%"></span></span><span class="feature-score"><span class="number">0.21699688146376622</span></span></li><li class="feature-row"><span class="feature-name">feature_3</span><span class="feature-track" aria-hidden="true"><span style="width:6.91%"></span></span><span class="feature-score"><span class="number">0.11336421780279934</span></span></li><li class="feature-row"><span class="feature-name">feature_2</span><span class="feature-track" aria-hidden="true"><span style="width:3.19%"></span></span><span class="feature-score"><span class="number">0.05227296869614379</span></span></li></ol></section><section id="report-section-7"><h2>Error analysis</h2><p class="muted">Error analysis is available.</p><p class="section-description">Based on the Test split.</p><dl class="error-summary"><div><dt>Misclassified</dt><dd>2</dd></div><div><dt>Misclassification rate</dt><dd>10.0%</dd></div></dl><div class="error-examples"><h3>Misclassified examples</h3><p class="section-description">Showing 2 of 2 examples.</p><div class="table-wrap"><table><thead><tr><th scope="col"><span title="index">Index</span></th><th scope="col"><span title="actual">Actual</span></th><th scope="col"><span title="predicted">Predicted</span></th></tr></thead><tbody><tr><td>3</td><td>yes</td><td>no</td></tr><tr><td>13</td><td>no</td><td>yes</td></tr></tbody></table></div></div></section><section id="report-section-0"><h2>Model details</h2><div class="table-wrap"><table><tbody><tr><th scope="row"><span title="model_class">Model class</span></th><td>LogisticRegression</td></tr><tr><th scope="row"><span title="module">Module</span></th><td>sklearn.linear_model._logistic</td></tr><tr><th scope="row"><span title="task">Task</span></th><td>classification</td></tr><tr><th scope="row"><span title="fitted_model_supplied">Fitted model supplied</span></th><td>True</td></tr><tr><th scope="row"><span title="retraining_performed">Retraining performed</span></th><td>False</td></tr></tbody></table></div><details class="subsection"><summary>Model parameters</summary><div class="table-wrap"><table class="nested-table"><tbody><tr><th scope="row"><span title="C">C</span></th><td><span class="number">1.0</span></td></tr><tr><th scope="row"><span title="class_weight">Class weight</span></th><td><span class="muted">None</span></td></tr><tr><th scope="row"><span title="dual">Dual</span></th><td>False</td></tr><tr><th scope="row"><span title="fit_intercept">Fit intercept</span></th><td>True</td></tr><tr><th scope="row"><span title="intercept_scaling">Intercept scaling</span></th><td>1</td></tr><tr><th scope="row"><span title="l1_ratio">L1 ratio</span></th><td><span class="number">0.0</span></td></tr><tr><th scope="row"><span title="max_iter">Max iter</span></th><td>100</td></tr><tr><th scope="row"><span title="n_jobs">N jobs</span></th><td><span class="muted">None</span></td></tr><tr><th scope="row"><span title="penalty">Penalty</span></th><td>deprecated</td></tr><tr><th scope="row"><span title="random_state">Random state</span></th><td><span class="muted">None</span></td></tr><tr><th scope="row"><span title="solver">Solver</span></th><td>lbfgs</td></tr><tr><th scope="row"><span title="tol">Tol</span></th><td><span class="number">0.0001</span></td></tr><tr><th scope="row"><span title="verbose">Verbose</span></th><td>0</td></tr><tr><th scope="row"><span title="warm_start">Warm start</span></th><td>False</td></tr></tbody></table></div></details></section></div>
+                
+            </main>
+        </div>
+        <script>
+        (() => {
+            const nativePopover = typeof HTMLElement.prototype.showPopover === "function"
+                && typeof HTMLElement.prototype.hidePopover === "function";
+            let active;
+            const tooltipFor = button => document.getElementById(button.getAttribute("aria-describedby"));
+
+            function close() {
+                if (!active) return;
+                const tooltip = tooltipFor(active);
+                if (nativePopover) tooltip.hidePopover();
+                else tooltip.classList.remove("is-visible");
+                active = undefined;
+            }
+
+            function position() {
+                const tooltip = tooltipFor(active);
+                const button = active.getBoundingClientRect();
+                const bounds = tooltip.getBoundingClientRect();
+                const edge = 8;
+                tooltip.style.left = Math.max(edge, Math.min(button.left, innerWidth - bounds.width - edge)) + "px";
+                const top = button.bottom + bounds.height + edge <= innerHeight ?
+                    button.bottom - 1 : button.top - bounds.height + 1;
+                tooltip.style.top = Math.max(edge, top) + "px";
+            }
+
+            function show(button) {
+                if (active !== button) {
+                    close();
+                    active = button;
+                    const tooltip = tooltipFor(button);
+                    if (nativePopover) tooltip.showPopover();
+                    else tooltip.classList.add("is-visible");
+                }
+                position();
+            }
+
+            document.querySelectorAll(".metric-info").forEach(button => {
+                const tooltip = tooltipFor(button);
+                function leave(event) {
+                    if (event.pointerType === "mouse" && !button.contains(event.relatedTarget)
+                            && !tooltip.contains(event.relatedTarget)
+                            && active === button && document.activeElement !== button) close();
+                }
+                button.addEventListener("pointerenter", event => {
+                    if (event.pointerType === "mouse") show(button);
+                });
+                button.addEventListener("pointerleave", leave);
+                tooltip.addEventListener("pointerleave", leave);
+                button.addEventListener("focus", () => show(button));
+                button.addEventListener("blur", () => {
+                    if (active === button) close();
+                });
+                button.addEventListener("click", () => show(button));
+            });
+            document.addEventListener("pointerdown", event => {
+                if (active && !active.contains(event.target) && !tooltipFor(active).contains(event.target)) close();
+            });
+            document.addEventListener("keydown", event => {
+                if (event.key === "Escape") close();
+            });
+            document.addEventListener("scroll", () => {
+                if (!active) return;
+                if (active === document.activeElement) position();
+                else close();
+            }, true);
+            window.addEventListener("resize", close);
+        })();
+        </script>
+    </body>
+    </html>
+    
